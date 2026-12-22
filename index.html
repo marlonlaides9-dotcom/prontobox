@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pronto Box | Mercado Online</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6f7;color:#222}
+header{background:#087b43;color:white;padding:22px 16px}
+header h1{margin:0;font-size:27px}
+header p{margin:7px 0 0}
+.container{max-width:850px;margin:auto;padding:16px}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px;margin-bottom:15px}
+.categories{display:flex;gap:8px;overflow-x:auto;padding-bottom:14px}
+.categories button{border:0;border-radius:20px;padding:11px 16px;background:white;white-space:nowrap}
+.categories button.active{background:#087b43;color:white}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.product{background:white;border-radius:12px;padding:14px}
+.product .emoji{font-size:38px}
+.product h3{font-size:16px;margin:10px 0}
+.price{font-size:19px;color:#087b43;font-weight:bold}
+.product button,.checkout button{width:100%;border:0;background:#087b43;color:white;padding:12px;border-radius:8px;margin-top:10px;font-weight:bold}
+.cart{background:white;margin-top:22px;padding:16px;border-radius:12px}
+.cart-item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+.cart button{border:0;background:#eee;padding:5px 10px;border-radius:5px}
+.checkout input,.checkout textarea{width:100%;padding:12px;margin-top:9px;border:1px solid #ddd;border-radius:8px;font-size:15px}
+.total{font-size:21px;font-weight:bold;margin:15px 0}
+footer{text-align:center;padding:25px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🛒 PRONTO BOX</h1>
+<p>Seu mercado online, disponível 24 horas!</p>
+<p>📍 Farrapos / Humaitá - Porto Alegre</p>
+</header>
+
+<main class="container">
+
+<input class="search" id="search" placeholder="🔎 Pesquisar produtos..." oninput="render()">
+
+<div class="categories" id="categories"></div>
+
+<h2 id="categoryTitle">Todos os produtos</h2>
+<div class="products" id="products"></div>
+
+<section class="cart">
+<h2>🛒 Meu carrinho</h2>
+<div id="cartItems">Seu carrinho está vazio.</div>
+<div class="total" id="total">Total: R$ 0,00</div>
+
+<div class="checkout">
+<h3>Finalizar pedido</h3>
+<input id="name" placeholder="Seu nome">
+<input id="address" placeholder="Seu endereço">
+<input id="reference" placeholder="Ponto de referência">
+<textarea id="notes" placeholder="Observações do pedido"></textarea>
+<button onclick="finishOrder()">ENVIAR PEDIDO</button>
+</div>
+</section>
+
+</main>
+
+<footer>
+PRONTO BOX © 2026<br>
+Mercado Online - Atendimento 24 horas
+</footer>
+
+<script>
+const categories = [
+"Todos","Hortifruti","Bebidas","Mercearia",
+"Padaria","Laticínios","Limpeza","Higiene"
+];
+
+let products = [
+{id:1,name:"Banana",category:"Hortifruti",price:5.99,emoji:"🍌"},
+{id:2,name:"Maçã",category:"Hortifruti",price:8.99,emoji:"🍎"},
+{id:3,name:"Tomate",category:"Hortifruti",price:7.99,emoji:"🍅"},
+{id:4,name:"Alface",category:"Hortifruti",price:3.99,emoji:"🥬"},
+{id:5,name:"Água 500ml",category:"Bebidas",price:2.50,emoji:"💧"},
+{id:6,name:"Refrigerante",category:"Bebidas",price:7.99,emoji:"🥤"},
+{id:7,name:"Arroz 5kg",category:"Mercearia",price:25.90,emoji:"🍚"},
+{id:8,name:"Feijão 1kg",category:"Mercearia",price:8.90,emoji:"🫘"},
+{id:9,name:"Pão",category:"Padaria",price:9.99,emoji:"🍞"},
+{id:10,name:"Leite 1L",category:"Laticínios",price:5.49,emoji:"🥛"},
+{id:11,name:"Detergente",category:"Limpeza",price:2.99,emoji:"🧴"},
+{id:12,name:"Sabonete",category:"Higiene",price:3.49,emoji:"🧼"}
+];
+
+let cart=[];
+let selected="Todos";
+
+function money(v){
+return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+
+function showCategories(){
+document.getElementById("categories").innerHTML=
+categories.map(c=>`<button class="${selected===c?'active':''}" onclick="selectCategory('${c}')">${c}</button>`).join("");
+}
+
+function selectCategory(c){
+selected=c;
+render();
+}
+
+function render(){
+showCategories();
+let search=document.getElementById("search").value.toLowerCase();
+let filtered=products.filter(p=>
+(selected==="Todos"||p.category===selected)&&
+p.name.toLowerCase().includes(search)
+);
+
+document.getElementById("categoryTitle").textContent=selected;
+
+document.getElementById("products").innerHTML=filtered.map(p=>`
+<div class="product">
+<div class="emoji">${p.emoji}</div>
+<h3>${p.name}</h3>
+<div class="price">${money(p.price)}</div>
+<button onclick="add(${p.id})">ADICIONAR +</button>
+</div>`).join("") || "Nenhum produto encontrado.";
+
+renderCart();
+}
+
+function add(id){
+let item=cart.find(p=>p.id===id);
+if(item)item.qty++;
+else cart.push({...products.find(p=>p.id===id),qty:1});
+renderCart();
+}
+
+function change(id,amount){
+let item=cart.find(p=>p.id===id);
+if(item)item.qty+=amount;
+cart=cart.filter(p=>p.qty>0);
+renderCart();
+}
+
+function renderCart(){
+let el=document.getElementById("cartItems");
+if(!cart.length)el.innerHTML="Seu carrinho está vazio.";
+else el.innerHTML=cart.map(p=>`
+<div class="cart-item">
+<div>${p.name}<br>${money(p.price)} x ${p.qty}</div>
+<div>
+<button onclick="change(${p.id},-1)">−</button>
+${p.qty}
+<button onclick="change(${p.id},1)">+</button>
+</div>
+</div>`).join("");
+
+let total=cart.reduce((s,p)=>s+p.price*p.qty,0);
+document.getElementById("total").textContent="Total: "+money(total);
+}
+
+function finishOrder(){
+if(!cart.length)return alert("Adicione produtos ao carrinho.");
+let name=document.getElementById("name").value.trim();
+let address=document.getElementById("address").value.trim();
+
+if(!name||!address)return alert("Preencha seu nome e endereço.");
+
+let total=cart.reduce((s,p)=>s+p.price*p.qty,0);
+
+let message="NOVO PEDIDO - PRONTO BOX\n\n"+
+"Cliente: "+name+"\n"+
+"Endereço: "+address+"\n"+
+"Referência: "+document.getElementById("reference").value+"\n\n"+
+cart.map(p=>p.name+" x"+p.qty+" - "+money(p.price*p.qty)).join("\n")+
+"\n\nTOTAL: "+money(total)+
+"\nObservações: "+document.getElementById("notes").value;
+
+alert("O catálogo está funcionando! Para enviar pedidos pelo WhatsApp, precisamos configurar o número da loja.");
+console.log(message);
+}
+
+render();
+</script>
+</body>
+</html>
