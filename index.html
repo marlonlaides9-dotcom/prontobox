@@ -1,37 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#c62828">
+<title>Pronto Box | Mercado Online 24 horas</title>
+<style>
+:root{--red:#c62828;--red2:#a91f1f;--ink:#202124;--muted:#697078;--bg:#f5f6f8;--line:#e5e7eb;--green:#168447}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{background:var(--red);color:white;padding:18px max(16px,calc((100% - 1100px)/2));position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:25px;font-weight:800}.brand small{display:block;font-size:12px;font-weight:400;margin-top:3px;opacity:.9}
+.actions{display:flex;gap:8px}.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:700}.btn.light{background:white;color:var(--red)}.btn.dark{background:var(--ink);color:white}.btn.red{background:var(--red);color:white}.btn.green{background:var(--green);color:white}.btn.outline{background:white;border:1px solid var(--line);color:var(--ink)}
+main{max-width:1100px;margin:20px auto;padding:0 14px}.hero{background:white;border-radius:16px;padding:20px;margin-bottom:16px;display:flex;justify-content:space-between;gap:15px;align-items:center;box-shadow:0 2px 8px #00000008}.hero h1{margin:0 0 7px;font-size:24px}.hero p{margin:0;color:var(--muted);line-height:1.45}.pill{background:#e8f5ed;color:#176b39;padding:7px 10px;border-radius:99px;font-weight:700;font-size:12px;white-space:nowrap}
+.tools{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}.tools input{flex:1;min-width:180px}.field{width:100%;padding:12px;border:1px solid #d8dce1;border-radius:9px;background:white;outline-color:var(--red)}
+.categories{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}.cat{white-space:nowrap;border:1px solid var(--line);background:white;padding:9px 13px;border-radius:30px}.cat.active{background:var(--red);color:white;border-color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}.product{background:white;border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;flex-direction:column;min-height:190px}.emoji{font-size:35px;background:#fff4f2;border-radius:10px;text-align:center;padding:13px;margin-bottom:10px}.product h3{font-size:15px;margin:0 0 5px}.product .desc{font-size:12px;color:var(--muted);min-height:28px}.price{font-weight:800;color:var(--red);margin:10px 0}.product button{margin-top:auto}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}.section-title h2{font-size:19px;margin:0}
+.cartbox{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:22px 0}.cartrow{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:10px 0}.cartrow:last-child{border:0}.qty{display:flex;align-items:center;gap:8px}.qty button{border:1px solid var(--line);background:white;border-radius:7px;width:30px;height:30px}
+.total{display:flex;justify-content:space-between;font-size:19px;font-weight:800;padding:13px 0}.checkout{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checkout .wide{grid-column:1/-1}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:14px;z-index:20}.modal.show{display:flex}.panel{background:white;border-radius:16px;width:min(700px,100%);max-height:92vh;overflow:auto;padding:20px}.panel h2{margin-top:0}.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.admin-grid .wide{grid-column:1/-1}.admin-list{border-top:1px solid var(--line);margin-top:14px}.admin-item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.muted{color:var(--muted);font-size:13px}.small{font-size:12px}.danger{color:#b42318}.empty{background:white;padding:25px;text-align:center;border-radius:12px;color:var(--muted)}
+@media(max-width:560px){.hero{align-items:flex-start;flex-direction:column}.checkout,.admin-grid{grid-template-columns:1fr}.checkout .wide,.admin-grid .wide{grid-column:auto}.brand{font-size:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product{padding:10px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">🛒 PRONTO BOX<small>Mercado Online 24 horas</small></div><div class="actions"><button class="btn light" onclick="scrollCart()">🛍️ Carrinho <span id="cartCount">0</span></button><button class="btn dark" onclick="openAdmin()">⚙️ Administração</button></div></div></header>
+<main>
+<section class="hero"><div><h1>Seu mercado, sem sair de casa!</h1><p>Atendimento para Farrapos e Humaitá.<br>Sem taxa de entrega e sem valor mínimo.</p></div><span class="pill">● Aberto 24 horas</span></section>
+<div class="tools"><input class="field" id="search" placeholder="Buscar produto..." oninput="renderProducts()"></div>
+<div class="section-title"><h2>Escolha seus produtos</h2><span class="muted" id="productCount"></span></div>
+<nav class="categories" id="categories"></nav>
+<div class="grid" id="products"></div>
+<section class="cartbox" id="cartSection"><div class="section-title"><h2>🛒 Seu carrinho</h2><button class="btn outline" onclick="clearCart()">Limpar</button></div><div id="cartItems"></div><div class="total"><span>Total</span><span id="cartTotal">R$ 0,00</span></div>
+<div class="section-title"><h2>Dados para entrega</h2></div>
+<div class="checkout"><input class="field" id="customerName" placeholder="Seu nome"><input class="field" id="customerPhone" placeholder="Seu telefone (opcional)"><input class="field wide" id="customerAddress" placeholder="Rua, número e bairro"><input class="field wide" id="customerReference" placeholder="Ponto de referência (opcional)"><textarea class="field wide" id="customerNotes" rows="2" placeholder="Observações do pedido (opcional)"></textarea><button class="btn green wide" onclick="sendOrder()">Enviar pedido pelo WhatsApp</button></div>
+<p class="muted small">O pedido será enviado para o WhatsApp do Pronto Box. O pagamento e a confirmação são combinados diretamente com o mercado.</p></section>
+</main>
+<footer>Pronto Box • Mercado Online 24 horas</footer>
 
-function finishOrder(){
-  if(!cart.length){
-    return alert("Adicione produtos ao carrinho.");
-  }
+<div class="modal" id="adminModal"><div class="panel">
+<div class="top"><h2>⚙️ Painel administrativo</h2><button class="btn outline" onclick="closeAdmin()">Fechar ✕</button></div>
+<div id="adminLogin"><p class="muted">Entre para gerenciar produtos e configurações.</p><input class="field" id="adminUser" placeholder="Usuário" value="admin"><br><br><input class="field" id="adminPass" type="password" placeholder="Senha"><br><br><button class="btn red" onclick="loginAdmin()">Entrar</button><p class="muted small">Acesso inicial: usuário <b>admin</b> e senha <b>1234</b>. Altere a senha após entrar.</p></div>
+<div id="adminArea" style="display:none">
+<div class="section-title"><h3>Configurações</h3><button class="btn outline" onclick="logoutAdmin()">Sair</button></div>
+<div class="admin-grid">
+<label class="wide">WhatsApp do mercado (com DDI e DDD, somente números)<input class="field" id="storeWhatsapp" placeholder="5551999999999"></label>
+<label>Usuário administrativo<input class="field" id="newAdminUser"></label>
+<label>Nova senha<input class="field" id="newAdminPass" type="password" placeholder="Deixe vazio para manter"></label>
+<button class="btn red wide" onclick="saveSettings()">Salvar configurações</button>
+</div>
+<div class="section-title"><h3>Adicionar / editar produto</h3></div>
+<div class="admin-grid">
+<input class="field" id="pName" placeholder="Nome do produto">
+<input class="field" id="pPrice" type="number" min="0" step="0.01" placeholder="Preço (ex.: 5,90)">
+<select class="field" id="pCategory"><option>Mercearia</option><option>Bebidas</option><option>Hortifruti</option><option>Limpeza</option><option>Higiene</option><option>Frios e laticínios</option><option>Padaria</option><option>Doces e snacks</option><option>Outros</option></select>
+<input class="field" id="pEmoji" placeholder="Emoji (ex.: 🍎)" value="🛒">
+<input class="field wide" id="pDescription" placeholder="Descrição (opcional)">
+<button class="btn red wide" onclick="saveProduct()">Salvar produto</button><button class="btn outline wide" onclick="cancelEdit()">Limpar formulário</button>
+</div>
+<div class="section-title"><h3>Produtos cadastrados</h3><span class="muted" id="adminProductCount"></span></div><div class="admin-list" id="adminProducts"></div>
+<p class="muted small">Os dados deste painel ficam salvos neste navegador/aparelho. Para manter o mesmo catálogo em outros celulares, será necessário conectar um banco de dados.</p>
+</div></div></div>
 
-  let name=document.getElementById("name").value.trim();
-  let address=document.getElementById("address").value.trim();
-
-  if(!name || !address){
-    return alert("Preencha seu nome e endereço.");
-  }
-
-  let total=cart.reduce((s,p)=>s+p.price*p.qty,0);
-
-  let message=
-    "🛒 *NOVO PEDIDO - PRONTO BOX*\n\n"+
-    "👤 Cliente: "+name+"\n"+
-    "📍 Endereço: "+address+"\n"+
-    "📌 Referência: "+
-    document.getElementById("reference").value+"\n\n"+
-    "*PRODUTOS:*\n"+
-    cart.map(p=>
-      p.name+" x"+p.qty+" - "+
-      money(p.price*p.qty)
-    ).join("\n")+
-    "\n\n💰 *TOTAL: "+money(total)+"*"+
-    "\n\nObservações: "+
-    document.getElementById("notes").value;
-
-  let whatsapp="5551993735070";
-
-  let url="https://wa.me/"+whatsapp+
-    "?text="+encodeURIComponent(message);
-
-  window.open(url,"_blank");
-}
+<script>
+const starterProducts = [
+ {id:1,name:"Arroz 1 kg",price:6.99,category:"Mercearia",emoji:"🍚",description:"Pacote de 1 kg"},
+ {id:2,name:"Feijão 1 kg",price:7.99,category:"Mercearia",emoji:"🫘",description:"Pacote de 1 kg"},
+ {id:3,name:"Açúcar 1 kg",price:4.99,category:"Mercearia",emoji:"🧂",description:"Pacote de 1 kg"},
+ {id:4,name:"Óleo de soja 900 ml",price:7.49,category:"Mercearia",emoji:"🫗",description:"Garrafa 900 ml"},
+ {id:5,name:"Leite 1 L",price:5.49,category:"Frios e laticínios",emoji:"🥛",description:"Caixa de 1 litro"},
+ {id:6,name:"Refrigerante 2 L",price:9.99,category:"Bebidas",emoji:"🥤",description:"Garrafa 2 litros"},
+ {id:7,name:"Água mineral 500 ml",price:2.49,category:"Bebidas",emoji:"💧",description:"Garrafa 500 ml"},
+ {id:8,name:"Banana 1 kg",price:5.99,category:"Hortifruti",emoji:"🍌",description:"Preço por kg"},
+ {id:9,name:"Maçã 1 kg",price:8.99,category:"Hortifruti",emoji:"🍎",description:"Preço por kg"},
+ {id:10,name:"Detergente",price:2.99,category:"Limpeza",emoji:"🧽",description:"Unidade"},
+ {id:11,name:"Papel higiênico",price:8.99,category:"Higiene",emoji:"🧻",description:"Pacote"},
+ {id:12,name:"Chocolate",price:4.99,category:"Doces e snacks",emoji:"🍫",description:"Unidade"}
+];
+const money = n => Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+let products = load("pb_products",starterProducts), cart = load("pb_cart",[]), activeCategory="Todos", editingId=null;
+let settings=load("pb_settings",{whatsapp:"5551993735070",user:"admin",pass:"1234"});
+function load(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):JSON.parse(JSON.stringify(f))}catch(e){return JSON.parse(JSON.stringify(f))}}
+function persist(){localStorage.setItem("pb_products",JSON.stringify(products));localStorage.setItem("pb_cart",JSON.stringify(cart));localStorage.setItem("pb_settings",JSON.stringify(settings))}
+function renderCategories(){let cats=["Todos",...new Set(products.map(p=>p.category))];document.getElementById("categories").innerHTML=cats.map(c=>`<button class="cat ${c===activeCategory?"active":""}" onclick="setCategory(${JSON.stringify(c)})">${c}</button>`).join("")}
+function setCategory(c){activeCategory=c;renderCategories();renderProducts()}
+function renderProducts(){renderCategories();let q=document.getElementById("search").value.toLowerCase();let list=products.filter(p=>(activeCategory==="Todos"||p.category===activeCategory)&&(p.name+" "+p.description).toLowerCase().includes(q));document.getElementById("productCount").textContent=list.length+" produto(s)";document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="product"><div class="emoji">${esc(p.emoji||"🛒")}</div><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description||p.category)}</div><div class="price">${money(p.price)}</div><button class="btn red" onclick="addCart(${p.id})">Adicionar +</button></article>`).join(""):`<div class="empty" style="grid-column:1/-1">Nenhum produto encontrado.</div>`}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function addCart(id){let p=products.find(x=>x.id===id);if(!p)return;let item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id:p.id,qty:1});renderCart()}
+function changeQty(id,d){let i=cart.find(x=>x.id===id);if(!i)return;i.qty+=d;if(i.qty<=0)cart=cart.filter(x=>x.id!==id);renderCart()}
+function clearCart(){cart=[];renderCart()}
+function renderCart(){cart=cart.filter(i=>products.some(p=>p.id===i.id));let count=cart.reduce((s,i)=>s+i.qty,0),total=cart.reduce((s,i)=>{let p=products.find(p=>p.id===i.id);return s+(p?p.price*i.qty:0)},0);document.getElementById("cartCount").textContent=count;document.getElementById("cartTotal").textContent=money(total);document.getElementById("cartItems").innerHTML=cart.length?cart.map(i=>{let p=products.find(p=>p.id===i.id);return `<div class="cartrow"><div><b>${esc(p.name)}</b><div class="muted">${money(p.price)} cada</div></div><div class="qty"><button onclick="changeQty(${i.id},-1)">−</button><b>${i.qty}</b><button onclick="changeQty(${i.id},1)">+</button></div><b>${money(p.price*i.qty)}</b></div>`}).join(""):`<div class="empty">Seu carrinho está vazio. Adicione produtos para começar.</div>`;persist()}
+function scrollCart(){document.getElementById("cartSection").scrollIntoView({behavior:"smooth"})}
+function sendOrder(){if(!cart.length)return alert("Adicione produtos ao carrinho.");let name=document.getElementById("customerName").value.trim(),address=document.getElementById("customerAddress").value.trim();if(!name||!address)return alert("Preencha seu nome e endereço.");if(!settings.whatsapp)return alert("O WhatsApp do mercado ainda não foi configurado no painel administrativo.");let total=cart.reduce((s,i)=>s+products.find(p=>p.id===i.id).price*i.qty,0);let lines=cart.map(i=>{let p=products.find(p=>p.id===i.id);return `${i.qty} x ${p.name} — ${money(p.price*i.qty)}`}).join("\n");let msg=`🛒 *NOVO PEDIDO - PRONTO BOX*\n\n👤 Cliente: ${name}\n📞 Telefone: ${document.getElementById("customerPhone").value.trim()||"Não informado"}\n📍 Endereço: ${address}\n📌 Referência: ${document.getElementById("customerReference").value.trim()||"Não informada"}\n\n*PRODUTOS:*\n${lines}\n\n💰 *TOTAL: ${money(total)}*\n\nObservações: ${document.getElementById("customerNotes").value.trim()||"Nenhuma"}\n\n_Frete: sem taxa de entrega._`;window.open("https://wa.me/"+settings.whatsapp+"?text="+encodeURIComponent(msg),"_blank")}
+function openAdmin(){document.getElementById("adminModal").classList.add("show");document.getElementById("adminLogin").style.display="block";document.getElementById("adminArea").style.display="none"}
+function closeAdmin(){document.getElementById("adminModal").classList.remove("show")}
+function loginAdmin(){if(document.getElementById("adminUser").value===settings.user&&document.getElementById("adminPass").value===settings.pass){document.getElementById("adminLogin").style.display="none";document.getElementById("adminArea").style.display="block";document.getElementById("storeWhatsapp").value=settings.whatsapp;document.getElementById("newAdminUser").value=settings.user;renderAdmin()}else alert("Usuário ou senha incorretos.")}
+function logoutAdmin(){document.getElementById("adminArea").style.display="none";document.getElementById("adminLogin").style.display="block";document.getElementById("adminPass").value=""}
+function saveSettings(){settings.whatsapp=document.getElementById("storeWhatsapp").value.replace(/\D/g,"");settings.user=document.getElementById("newAdminUser").value.trim()||settings.user;let pw=document.getElementById("newAdminPass").value;if(pw)settings.pass=pw;persist();alert("Configurações salvas neste aparelho.")}
+function saveProduct(){let name=document.getElementById("pName").value.trim(),price=Number(document.getElementById("pPrice").value);if(!name||!Number.isFinite(price)||price<0)return alert("Informe o nome e um preço válido.");let data={name,price,category:document.getElementById("pCategory").value,emoji:document.getElementById("pEmoji").value.trim()||"🛒",description:document.getElementById("pDescription").value.trim()};if(editingId){products=products.map(p=>p.id===editingId?{...p,...data}:p)}else products.push({id:Date.now(),...data});cancelEdit();persist();renderProducts();renderCart();renderAdmin()}
+function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;editingId=id;document.getElementById("pName").value=p.name;document.getElementById("pPrice").value=p.price;document.getElementById("pCategory").value=p.category;document.getElementById("pEmoji").value=p.emoji||"🛒";document.getElementById("pDescription").value=p.description||"";document.getElementById("pName").scrollIntoView({behavior:"smooth",block:"center"})}
+function deleteProduct(id){if(!confirm("Excluir este produto?"))return;products=products.filter(p=>p.id!==id);cart=cart.filter(i=>i.id!==id);persist();renderProducts();renderCart();renderAdmin()}
+function cancelEdit(){editingId=null;["pName","pPrice","pDescription"].forEach(id=>document.getElementById(id).value="");document.getElementById("pEmoji").value="🛒"}
+function renderAdmin(){document.getElementById("adminProductCount").textContent=products.length+" produto(s)";document.getElementById("adminProducts").innerHTML=products.map(p=>`<div class="admin-item"><div><b>${esc(p.emoji)} ${esc(p.name)}</b><div class="muted">${esc(p.category)} • ${money(p.price)}</div></div><div><button class="btn outline" onclick="editProduct(${p.id})">Editar</button> <button class="btn outline danger" onclick="deleteProduct(${p.id})">Excluir</button></div></div>`).join("")}
+renderProducts();renderCart();
+</script>
+</body>
+</html>
